@@ -1,30 +1,19 @@
 import { useState } from 'react'
 import Navbar from '../components/navbar'
-import {
-    buscarMinhasSolicitacoes,
-    cancelarSolicitacao,
-    
-} from '../services/storage'
+import { buscarMinhasSolicitacoes, cancelarSolicitacao } from '../services/storage'
 import '../styles/solicitacoes.css'
 
 function MinhasSolicitacoes() {
-
-    // Armazena as solicitações do usuário
     const [solicitacoes, setSolicitacoes] = useState(
         () => buscarMinhasSolicitacoes()
     )
 
-
-    
-
-    // Função responsável pelo cancelamento
     function handleCancelar(id) {
         const confirmar = window.confirm(
             'Deseja realmente cancelar esta solicitação?'
         )
 
         if (!confirmar) return
-
         const sucesso = cancelarSolicitacao(id)
 
         if (sucesso) {
@@ -37,13 +26,8 @@ function MinhasSolicitacoes() {
     return (
         <>
             <Navbar />
-
             <main className="solicitacoes-pagina">
                 <h1>Minhas Solicitações</h1>
-
-               
-
-
                 <p>Acompanhe seus pedidos de adoção.</p>
 
                 {solicitacoes.length === 0 ? (
