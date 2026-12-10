@@ -1,12 +1,31 @@
-import { useMemo, useState } from 'react';
+
+import { useEffect, useMemo, useState } from 'react';
 import Navbar from '../components/navbar';
 import AnimalCard from '../components/animalCard';
-import { animais } from '../data/animais';
+import { buscarAnimais } from '../services/animaisService';
 import '../styles/animais.css';
 
 function Animais() {
+  const [animais, setAnimais] = useState([]);
   const [pesquisa, setPesquisa] = useState('');
   const [especie, setEspecie] = useState('Todas');
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    async function carregarAnimais() {
+      try {
+        const dados = await buscarAnimais();
+        setAnimais(dados);
+      } catch (error) {
+        setErro('Não foi possível carregar os animais.');
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    carregarAnimais();
+  }, []);
 
   const animaisFiltrados = useMemo(() => {
     return animais.filter((animal) => {
@@ -19,7 +38,7 @@ function Animais() {
 
       return correspondeNome && correspondeEspecie;
     });
-  }, [pesquisa, especie]);
+  }, [animais, pesquisa, especie]);
 
   return (
     <>
@@ -48,7 +67,11 @@ function Animais() {
           </select>
         </div>
 
-        {animaisFiltrados.length > 0 ? (
+        {carregando ? (
+          <p>Carregando animais...</p>
+        ) : erro ? (
+          <p className="animais-vazio">{erro}</p>
+        ) : animaisFiltrados.length > 0 ? (
           <section className="animais-grid">
             {animaisFiltrados.map((animal) => (
               <AnimalCard

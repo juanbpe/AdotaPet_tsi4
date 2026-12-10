@@ -1,21 +1,53 @@
+
 import { Link, useParams } from 'react-router';
-import { useState } from 'react';
-import { buscarAnimalPorId } from '../data/animais';
+import { useEffect, useState } from 'react';
+import { buscarAnimalPorId } from '../services/animaisService';
 import Navbar from '../components/navbar';
 import '../styles/animal_detalhes.css';
 
 function AnimalDetalhes() {
   const { id } = useParams();
-  const animal = buscarAnimalPorId(id);
-  const [status, setStatus] = useState('Não solicitada');
 
-  if (!animal) {
+  const [animal, setAnimal] = useState(null);
+  const [status, setStatus] = useState('Não solicitada');
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    async function carregarAnimal() {
+      try {
+        const dados = await buscarAnimalPorId(id);
+        setAnimal(dados);
+      } catch (error) {
+        setErro('Animal não encontrado ou não foi possível carregar.');
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    carregarAnimal();
+  }, [id]);
+
+  if (carregando) {
+    return (
+      <>
+        <Navbar />
+        <main className="animal-detalhes">
+          <p>Carregando informações do animal...</p>
+        </main>
+      </>
+    );
+  }
+
+  if (erro || !animal) {
     return (
       <>
         <Navbar />
 
         <main className="animal-detalhes">
           <h1>Animal não encontrado</h1>
+          <p>{erro}</p>
+
           <Link to="/animais" className="voltar">
             ← Voltar para animais
           </Link>
