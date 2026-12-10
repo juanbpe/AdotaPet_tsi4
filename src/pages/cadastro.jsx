@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { buscarUsuarios, salvarUsuarios } from '../services/storage'
+// import { buscarUsuarios, salvarUsuarios } from '../services/storage'
+import { cadastrar } from '../services/authService'
+
 
 import '../styles/auth.css'
 
@@ -13,8 +15,9 @@ function Cadastro(){
     const [senha, setSenha] = useState('')
     const [confirmarSenha, setConfirmarSenha] = useState('')
     const [erro, setErro] = useState('')
+    const [carregando, setCarregando] = useState(false)
 
-    function handleSubmit(event){
+    async function handleSubmit(event){
         event.preventDefault()
 
         setErro('')
@@ -29,32 +32,17 @@ function Cadastro(){
             return
         }
 
-        const usuarios = buscarUsuarios()
+        setCarregando(true)
 
-        const emailJaCadastrado = usuarios.some(
-            usuario => usuario.email === email
-        )
+        try{
+            await cadastrar(nome, email, senha)
 
-        if(emailJaCadastrado){
-            setErro('Este e-mail já está cadastrado.')
-            return
+            navigate('/login')
+        }catch(error){
+            setErro(error.message)
+        }finally{
+            setCarregando(false)
         }
-
-        const novoUsuario = {
-            id: Date.now(),
-            nome,
-            email,
-            senha
-        }
-
-        const usuariosAtualizados = [
-            ...usuarios,
-            novoUsuario
-        ]
-
-        salvarUsuarios(usuariosAtualizados)
-
-        navigate('/login')
     }
 
     return (
@@ -160,8 +148,9 @@ function Cadastro(){
                         <button
                             type="submit"
                             className="auth-botao"
+                            disabled={carregando}
                         >
-                            Criar minha conta
+                            {carregando ? 'Criando conta...' : 'Criar minha conta'}
                         </button>
                     </form>
 

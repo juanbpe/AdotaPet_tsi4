@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
-import { buscarUsuarios, salvarUsuarioLogado } from '../services/storage'
+// import { buscarUsuarios, salvarUsuarioLogado } from '../services/storage'
+
+import { salvarUsuarioLogado } from '../services/storage'
+import { entrar } from '../services/authService'
 
 import '../styles/auth.css'
 
@@ -12,8 +15,9 @@ function Login(){
     const [email, setEmail] = useState('')
     const [senha, setSenha] = useState('')
     const [erro, setErro] = useState('')
+    const [carregando, setCarregando] = useState(false)
 
-    function handleSubmit(event){
+    async function handleSubmit(event){
         event.preventDefault()
 
         setErro('')
@@ -23,22 +27,19 @@ function Login(){
             return
         }
 
-        const usuarios = buscarUsuarios()
+        setCarregando(true)
 
-        const usuario = usuarios.find(
-            usuario =>
-                usuario.email === email &&
-                usuario.senha === senha
-        )
+        try{
+            const usuario = await entrar(email, senha)
 
-        if(!usuario){
-            setErro('E-mail ou senha inválidos.')
-            return
+            salvarUsuarioLogado(usuario)
+
+            navigate('/animais')
+        }catch(error){
+            setErro(error.message)
+        }finally{
+            setCarregando(false)
         }
-
-        salvarUsuarioLogado(usuario)
-
-        navigate('/animais')
     }
 
     return(
@@ -115,8 +116,9 @@ function Login(){
                         <button
                             type="submit"
                             className="auth-botao"
+                            disabled={carregando}
                         >
-                            Entrar
+                            {carregando ? 'Entrando...' : 'Entrar'}
                         </button>
                     </form>
 
