@@ -1,8 +1,17 @@
+import { buscarUsuarioLogado } from './storage';
 
 const API_URL = 'http://localhost:3001';
 
+function cabecalhos() {
+  const token = buscarUsuarioLogado()?.token;
+
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function buscarAnimais() {
-  const resposta = await fetch(`${API_URL}/animais`);
+  const resposta = await fetch(`${API_URL}/animais`, {
+    headers: cabecalhos(),
+  });
 
   if (!resposta.ok) {
     throw new Error('Erro ao buscar animais.');
@@ -12,7 +21,9 @@ export async function buscarAnimais() {
 }
 
 export async function buscarAnimalPorId(id) {
-  const resposta = await fetch(`${API_URL}/animais/${id}`);
+  const resposta = await fetch(`${API_URL}/animais/${id}`, {
+    headers: cabecalhos(),
+  });
 
   if (!resposta.ok) {
     throw new Error('Animal não encontrado.');

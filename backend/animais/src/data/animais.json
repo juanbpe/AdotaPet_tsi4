@@ -64,5 +64,11 @@
     "porte": "Médio",
     "imagem": "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=85",
     "descricao": "Bob é amigável e gosta de estar perto das pessoas. Está esperando uma família."
+  },
+  {
+    "id": "40b77ba2-c5a0-463c-ad73-1e529a2335b3",
+    "nome": "Rex",
+    "especie": "Cachorro",
+    "idade": 2
   }
 ]

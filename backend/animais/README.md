@@ -21,6 +21,24 @@ O serviço foi desenvolvido utilizando Node.js e Express.
 | PUT | `/animais/:id` | Atualiza os dados de um animal. |
 | DELETE | `/animais/:id` | Exclui um animal. |
 
+## 2.1 Autenticação
+
+Todas as rotas de `/animais` exigem um token JWT, obtido no login do servidor de autenticação (`POST http://localhost:3000/usuarios/signin`). Envie o token no header:
+
+`Authorization: Bearer <token>`
+
+O serviço valida o token consultando o servidor de autenticação (`GET /usuarios/validar`). A rota `/health` continua pública.
+
+Se o token não for enviado, for inválido ou estiver expirado, a API retorna 401:
+
+```json
+{
+  "erro": "Token inválido ou expirado."
+}
+```
+
+Se o servidor de autenticação estiver fora do ar, retorna 503.
+
 ## 3. Detalhamento das rotas
 
 ### GET /health
@@ -136,8 +154,10 @@ Se o animal não existir, retorna código 404.
 | 200 | Requisição realizada com sucesso. |
 | 201 | Animal cadastrado com sucesso. |
 | 400 | Dados obrigatórios não informados. |
+| 401 | Token não informado, inválido ou expirado. |
 | 404 | Animal não encontrado. |
 | 500 | Erro interno ao listar animais. |
+| 503 | Servidor de autenticação indisponível. |
 
 ## 5. Armazenamento dos dados
 
@@ -157,7 +177,7 @@ A API utiliza esse arquivo para consultar, cadastrar, atualizar e excluir os reg
 
 ## 7. Integração com o frontend
 
-O frontend React realiza requisições HTTP para a API utilizando `fetch`.
+O frontend React realiza requisições HTTP para a API utilizando `fetch`, enviando o token do usuário logado no header `Authorization`.
 
 A listagem utiliza `GET /animais`, enquanto a página de detalhes utiliza `GET /animais/:id`.
 

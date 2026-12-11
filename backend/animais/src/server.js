@@ -3,6 +3,7 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const { randomUUID } = require('crypto');
+const autenticar = require('./auth');
 
 const app = express();
 const PORT = 3001;
@@ -25,6 +26,9 @@ function salvar(animais) {
 app.get('/health', (req, res) => {
     res.json({ mensagem: 'Serviço de animais funcionando!' });
 });
+
+// todas as rotas /animais exigem token válido, menos o /health)
+app.use('/animais', autenticar);
 
 app.get('/animais', (req, res) => {
     try {

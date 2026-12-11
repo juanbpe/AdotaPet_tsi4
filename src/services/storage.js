@@ -44,7 +44,6 @@ export function buscarSolicitacoes() {
     }
 }
 
-// Salva a lista de solicitações.
 export function salvarSolicitacoes(solicitacoes) {
     localStorage.setItem(
         SOLICITACOES_KEY,
@@ -52,7 +51,6 @@ export function salvarSolicitacoes(solicitacoes) {
     )
 }
 
-// Cria uma solicitação vinculada ao usuário logado.
 export function criarSolicitacao(animal) {
     const usuario = buscarUsuarioLogado()
 
@@ -77,7 +75,6 @@ export function criarSolicitacao(animal) {
     return novaSolicitacao
 }
 
-// Lista apenas as solicitações do usuário atual.
 export function buscarMinhasSolicitacoes() {
     const usuario = buscarUsuarioLogado()
 
@@ -89,7 +86,6 @@ export function buscarMinhasSolicitacoes() {
     )
 }
 
-// Cancela somente solicitações pendentes do usuário.
 export function cancelarSolicitacao(id) {
     const usuario = buscarUsuarioLogado()
 
